@@ -20,6 +20,6 @@ O Ponto de Ruptura: A análise visual de dispersão prova que a faixa de seguran
 Perfil de Risco: Clientes classificados como inadimplentes ("Sim") apresentam uma média de comprometimento de renda quase 3x maior do que a carteira adimplente.
 
 🚀 Como reproduzir este projeto
-Clone este repositório: git clone https://github.com/seu-usuario/Analise-risco-apostas-clientes-inadimplentes.git
+Clone este repositório: git clone https://github.com/jAk7star/Analise-risco-apostas-clientes-inadimplentes.git
 Execute o script Python gerador_dados.py para gerar a sua própria base de dados atualizada.
 Abra o arquivo projeto_risco_apostas.pbix no Power BI Desktop e atualize a fonte de dados para o arquivo CSV recém-criado.
