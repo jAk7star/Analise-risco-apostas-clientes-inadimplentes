@@ -11,15 +11,27 @@ Devido ao sigilo bancário e à LGPD, não existem bases públicas granulares qu
 A regra de negócio central aplicada no motor de simulação foi: Clientes que comprometem mais de 15% de sua renda mensal com apostas possuem um salto exponencial na probabilidade de entrar em default (inadimplência).
 
 🛠️ Stack Tecnológica
-Python (Pandas, Numpy): Geração da base de dados, modelagem matemática, inserção das regras de risco e exportação.
+Python (`pandas`, `numpy`, `scikit-learn`): Geração da base sintética, simulação por regra determinística e baseline supervisionado auditável (`ml_baseline.py`).
 Power BI: Ingestão de dados (Power Query), modelagem e desenvolvimento do dashboard interativo.
 VS Code & Git: Ambiente de desenvolvimento e versionamento.
 
-📊 Principais Insights do Dashboard
-O Ponto de Ruptura: A análise visual de dispersão prova que a faixa de segurança do crédito se rompe quando o gasto com apostas ultrapassa a barreira de 15% do orçamento familiar.
-Perfil de Risco: Clientes classificados como inadimplentes ("Sim") apresentam uma média de comprometimento de renda quase 3x maior do que a carteira adimplente.
+📊 Principais Achados & Baseline Supervisionado (`ml_baseline.py`)
+> **Limitação Metodológica (Anti-Circularidade):** Os 5.000 perfis em `clientes_risco_apostas.csv` são **100% sintéticos** (`np.random.seed(42)`). A regra `comprometimento > 15%` → `P(inadimplência) = 0,75` (senão `0,10`) foi **codificada manualmente** em `gerador_dados.py`, e não descoberta em dados bancários reais. O script `ml_baseline.py` compara dois modelos `scikit-learn` ao **teto teórico de Bayes** (o oráculo que conhece a regra exata do gerador) em split estratificado 80/20 (`4.000` treino / `1.000` teste, taxa positiva no teste = `24,0%`):
+
+| Modelo | ROC-AUC | PR-AUC | Brier Score | Acurácia | Matriz (`TN / FP / FN / TP`) |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| `LogisticRegression` (padronizada) | 0.8009 | 0.6233 | 0.1311 | 0.8190 | `733 / 27 / 154 / 86` |
+| `RandomForestClassifier` (`max_depth=6`, `n=200`) | 0.8075 | 0.6607 | 0.1106 | 0.8680 | `707 / 53 / 79 / 161` |
+| `bayes_oracle_ceiling` (regra real do gerador) | 0.8039 | 0.5914 | 0.1091 | 0.8710 | `709 / 51 / 78 / 162` |
+
+O `RandomForestClassifier` aproxima o teto de Bayes (`Brier 0.1106` vs. `0.1091`) porque a regra geradora é uma função degrau (`> 15%`); a pequena diferença acima do oráculo em `ROC-AUC` reflete apenas variância amostral em `n_test = 1.000`. Esses números **não validam** poder preditivo em crédito real.
 
 🚀 Como reproduzir este projeto
-Clone este repositório: git clone https://github.com/jAk7star/Analise-risco-apostas-clientes-inadimplentes.git
-Execute o script Python gerador_dados.py para gerar a sua própria base de dados atualizada.
-Abra o arquivo projeto_risco_apostas.pbix no Power BI Desktop e atualize a fonte de dados para o arquivo CSV recém-criado.
+```bash
+git clone https://github.com/jAk7star/Analise-risco-apostas-clientes-inadimplentes.git
+cd Analise-risco-apostas-clientes-inadimplentes
+pip install -r requirements.txt
+python gerador_dados.py
+python ml_baseline.py
+```
+Abra o arquivo `Analise-Gasto-Mesal-Bets-Inadimplencia.pbix` no Power BI Desktop e atualize a fonte de dados para o CSV gerado.
